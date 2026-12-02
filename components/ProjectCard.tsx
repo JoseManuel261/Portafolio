@@ -34,9 +34,14 @@ export default function ProjectCard({ project }: { project: Project }) {
           <span className={`text-[10px] uppercase tracking-widest font-medium ${status.color}`}>
             {status.label}
           </span>
-          {project.featured && (
-            <span className="text-[10px] text-[var(--text-muted)] tracking-widest uppercase">Destacado</span>
-          )}
+          <div className="flex items-center gap-2">
+            {project.category && (
+              <span className="text-[10px] text-[var(--text-muted)]">{project.category}</span>
+            )}
+            {project.featured && (
+              <span className="text-[10px] text-[var(--text-muted)] tracking-widest uppercase">Destacado</span>
+            )}
+          </div>
         </div>
 
         <Link href={`/projects/${project.id}`}>

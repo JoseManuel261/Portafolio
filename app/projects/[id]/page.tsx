@@ -50,6 +50,9 @@ export default async function ProjectDetail({ params }: { params: Promise<{ id: 
             )}
           </div>
           <h1 className="font-display text-4xl md:text-5xl leading-tight mb-4">{project.title}</h1>
+          {project.category && (
+            <p className="text-xs text-[var(--text-muted)] uppercase tracking-widest mb-3">{project.category}</p>
+          )}
           <p className="text-[var(--text-muted)] leading-relaxed">{project.description}</p>
         </div>
 

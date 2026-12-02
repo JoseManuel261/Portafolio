@@ -24,7 +24,9 @@ export default function ProjectsPage() {
   useEffect(() => {
     async function load() {
       const { data } = await supabase
-        .from('projects').select('*').order('created_at', { ascending: false })
+        .from('projects').select('*')
+        .order('sort_order', { ascending: true })
+        .order('created_at', { ascending: false })
       const list = data ?? []
       setProjects(list)
       setFiltered(list)

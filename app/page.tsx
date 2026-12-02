@@ -10,6 +10,7 @@ export const revalidate = 0
 async function getFeaturedProjects() {
   const { data } = await supabase
     .from('projects').select('*').eq('featured', true)
+    .order('sort_order', { ascending: true })
     .order('created_at', { ascending: false }).limit(3)
   return data ?? []
 }

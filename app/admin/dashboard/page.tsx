@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect, useCallback } from 'react'
 import { supabase, type Project } from '@/lib/supabase'
+import GitHubImporter from '@/components/GitHubImporter'
 import { useRouter } from 'next/navigation'
 import {
   Plus, Pencil, Trash2, LogOut, Star, StarOff,
@@ -39,7 +40,9 @@ export default function Dashboard() {
   const load = useCallback(async () => {
     const { data: { session } } = await supabase.auth.getSession()
     if (!session) { router.push('/admin'); return }
-    const { data } = await supabase.from('projects').select('*').order('created_at', { ascending: false })
+    const { data } = await supabase.from('projects').select('*')
+      .order('sort_order', { ascending: true })
+      .order('created_at', { ascending: false })
     setProjects(data ?? [])
     setLoading(false)
   }, [router])
@@ -178,6 +181,7 @@ export default function Dashboard() {
       </header>
 
       <main className="max-w-6xl mx-auto px-6 py-8">
+        <GitHubImporter />
         {projects.length === 0 ? (
           <div className="text-center py-24">
             <p className="font-display text-2xl text-[var(--text-muted)] mb-2">Sin proyectos aún</p>

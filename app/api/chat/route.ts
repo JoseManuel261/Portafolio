@@ -68,6 +68,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ reply: 'El asistente no está configurado aún.', showCV: false })
     }
 
+    const model = process.env.GROQ_MODEL || 'llama-3.3-70b-versatile'
+
     const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
       headers: {
@@ -75,7 +77,7 @@ export async function POST(req: NextRequest) {
         'Authorization': `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
-        model: 'llama-3.1-8b-instant',
+        model,
         max_tokens: 300,
         temperature: 0.7,
         messages: [

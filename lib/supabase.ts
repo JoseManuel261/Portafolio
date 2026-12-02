@@ -15,10 +15,13 @@ export type Project = {
   title: string
   description: string
   long_description?: string
+  category?: string
   tags: string[]
   image_url?: string
   repo_url?: string
   live_url?: string
+  github_repo_id?: number | null
+  sort_order?: number
   status: 'completed' | 'in-progress' | 'archived'
   featured: boolean
   created_at: string
