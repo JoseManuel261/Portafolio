@@ -10,9 +10,11 @@ import {
 
 export const runtime = 'nodejs'
 
-type UserInstallation = {
-  id: number
-  account?: { login?: string } | null
+type UserInstallations = {
+  installations: {
+    id: number
+    account?: { login?: string } | null
+  }[]
 }
 
 export async function POST(request: NextRequest) {
@@ -31,12 +33,19 @@ export async function POST(request: NextRequest) {
     if (!connection) throw new GitHubIntegrationError('Autoriza tu cuenta de GitHub primero.', 409)
 
     const githubUserToken = await getGitHubUserAccessToken(connection)
-    const installation = await fetchGitHubJson<UserInstallation>(
-      `/user/installations/${body.installationId}`,
+    const userInstallations = await fetchGitHubJson<UserInstallations>(
+      '/user/installations?per_page=100&page=1',
       githubUserToken,
     )
+    const installation = userInstallations.installations.find(
+      item => item.id === body.installationId,
+    )
+    if (!installation) {
+      throw new GitHubIntegrationError('La instalación no pertenece a la cuenta autorizada.', 403)
+    }
+
     const accountLogin = installation.account?.login
-    if (installation.id !== body.installationId || !accountLogin) {
+    if (!accountLogin) {
       throw new GitHubIntegrationError('La instalación no pertenece a la cuenta autorizada.', 403)
     }
 
