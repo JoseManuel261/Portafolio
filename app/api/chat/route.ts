@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { createGroqChatCompletion } from '@/lib/groq'
 
 const CV_URL = 'https://raw.githubusercontent.com/JoseManuel261/Portafolio/main/Images/Hoja_de_Vida_Jose_Manuel_Ossa_Martinez.pdf'
 
@@ -68,24 +69,22 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ reply: 'El asistente no está configurado aún.', showCV: false })
     }
 
-    const model = process.env.GROQ_MODEL || 'llama-3.3-70b-versatile'
-
-    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model,
+    const response = await createGroqChatCompletion(apiKey, {
         max_tokens: 300,
         temperature: 0.7,
         messages: [
           { role: 'system', content: SYSTEM_PROMPT },
           ...messages.map((m: any) => ({ role: m.role, content: m.content }))
         ],
-      }),
     })
+
+    if (!response.ok) {
+    console.error('Groq chat request failed:', response.status)
+    return NextResponse.json(
+      { reply: 'El servicio del asistente no está disponible en este momento.', showCV: false },
+      { status: 502 },
+    )
+    }
 
     const data = await response.json()
     const text = data.choices?.[0]?.message?.content ?? '{}'
@@ -97,7 +96,8 @@ export async function POST(req: NextRequest) {
     } catch {
       return NextResponse.json({ reply: clean, showCV: false })
     }
-  } catch {
+  } catch (error) {
+    console.error('AI chat request failed:', error)
     return NextResponse.json({ reply: 'Error al procesar la solicitud.', showCV: false })
   }
 }

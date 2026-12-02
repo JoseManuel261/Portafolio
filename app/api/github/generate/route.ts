@@ -6,6 +6,7 @@ import {
   GitHubIntegrationError,
   requireAuthenticatedUser,
 } from '@/lib/github-server'
+import { createGroqChatCompletion } from '@/lib/groq'
 import type { GitHubProjectDraft, GitHubRepository } from '@/lib/github-types'
 
 export const runtime = 'nodejs'
@@ -204,15 +205,7 @@ export async function POST(request: NextRequest) {
       (repositoryIds as number[]).map(id => loadRepositoryInput(id, token)),
     )
     const repositoryMetadata = repositories.map(({ readme, imageCandidates, ...metadata }) => metadata)
-    const model = process.env.GROQ_MODEL || 'llama-3.3-70b-versatile'
-    const aiResponse = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model,
+    const aiResponse = await createGroqChatCompletion(apiKey, {
         max_tokens: 3000,
         temperature: 0.3,
         response_format: { type: 'json_object' },
@@ -226,8 +219,6 @@ export async function POST(request: NextRequest) {
             content: JSON.stringify({ repositories: repositoryMetadata }),
           },
         ],
-      }),
-      cache: 'no-store',
     })
 
     if (!aiResponse.ok) {

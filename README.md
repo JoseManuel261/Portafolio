@@ -22,6 +22,8 @@ Configura en `.env.local` y en las variables de entorno de Vercel:
 - `SUPABASE_SERVICE_ROLE_KEY`
 - `GROQ_API_KEY` y, opcionalmente, `GROQ_MODEL`
 
+`GROQ_MODEL` es el modelo preferido. Si Groq responde `404` para ese modelo, el servidor intenta automáticamente `openai/gpt-oss-20b` y `openai/gpt-oss-120b`. No existe un alias `latest` estable; estos respaldos evitan que una retirada de modelo rompa inmediatamente el chat o la generación.
+
 No uses prefijo `NEXT_PUBLIC_` en secretos. No compartas la clave privada, el Client Secret, la clave de cifrado ni la service role key. La clave de cifrado debe permanecer estable; cambiarla invalida los tokens ya guardados.
 
 ## Base de datos
